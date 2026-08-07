@@ -154,17 +154,26 @@ all render too.
 Terminals cannot paint bitmaps as text, so `termd` uses a graphics protocol
 where one is available and falls back to a one-line callout everywhere else.
 
-| Protocol | Terminals | Scrolls correctly |
+| Protocol | Terminals | Inline images |
 | --- | --- | --- |
-| Kitty | kitty, Ghostty, WezTerm, Konsole | Yes |
-| iTerm2 | iTerm2 | Hidden while partly scrolled |
-| Sixel | foot, and other sixel terminals | Hidden while partly scrolled |
-| None | Termius, Terminal.app, Alacritty, VS Code | Falls back to a callout |
+| Kitty | kitty, Ghostty, WezTerm, Konsole | Yes, automatically |
+| None | everything else | One-line callout |
 
-Only the Kitty protocol integrates with scrolling: it draws into ordinary text
-cells, so an image clips and scrolls like text. iTerm2 and sixel draw a bitmap
-at the cursor, which cannot be clipped — `termd` hides those until the whole
-image fits on screen, rather than let it paint over the interface.
+Only the Kitty protocol is used automatically, because only it draws images
+into ordinary text cells — so a picture clips, scrolls and reflows exactly like
+the text around it.
+
+iTerm2 and sixel are implemented but **not** enabled automatically. Both paint a
+bitmap at the cursor rather than into cells, which a scrolling document cannot
+accommodate: the terminal advances past the image so following lines land in the
+wrong place, and the rows reserved beneath it overwrite the picture. Doing it
+properly needs a renderer that paints images after each frame at absolute
+positions. Until then a clean callout beats a corrupted screen, so these are
+reachable only by opting in:
+
+```sh
+TERMD_IMAGES=iterm2 termd README.md   # expect display glitches while scrolling
+```
 
 Press `o` to open any image in your system viewer, in any terminal. Remote
 images are never fetched while rendering.

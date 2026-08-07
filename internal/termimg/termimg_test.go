@@ -45,8 +45,11 @@ func TestDetect(t *testing.T) {
 		{"kitty via window id", map[string]string{"KITTY_WINDOW_ID": "1"}, ProtoKitty},
 		{"ghostty", map[string]string{"TERM_PROGRAM": "ghostty"}, ProtoKitty},
 		{"wezterm", map[string]string{"TERM_PROGRAM": "WezTerm"}, ProtoKitty},
-		{"iterm2", map[string]string{"TERM_PROGRAM": "iTerm.app"}, ProtoITerm2},
-		{"foot sixel", map[string]string{"TERM": "foot"}, ProtoSixel},
+		// Cursor-anchored protocols are never auto-selected: they corrupt a
+		// scrolling viewport, so detection prefers the text callout and they
+		// are reachable only via an explicit TERMD_IMAGES.
+		{"iterm2 not auto-selected", map[string]string{"TERM_PROGRAM": "iTerm.app"}, ProtoNone},
+		{"sixel not auto-selected", map[string]string{"TERM": "foot"}, ProtoNone},
 
 		// The terminal this project is being used from supports none of them.
 		{"termius", map[string]string{"TERM": "xterm-256color", "TERM_PROGRAM": "Termius"}, ProtoNone},
@@ -55,6 +58,7 @@ func TestDetect(t *testing.T) {
 		{"override off", map[string]string{"TERM": "xterm-kitty", "TERMD_IMAGES": "off"}, ProtoNone},
 		{"override sixel", map[string]string{"TERM": "xterm-256color", "TERMD_IMAGES": "sixel"}, ProtoSixel},
 		{"override kitty", map[string]string{"TERM_PROGRAM": "Termius", "TERMD_IMAGES": "kitty"}, ProtoKitty},
+		{"override iterm2", map[string]string{"TERM_PROGRAM": "iTerm.app", "TERMD_IMAGES": "iterm2"}, ProtoITerm2},
 	}
 
 	for _, tt := range tests {

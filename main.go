@@ -83,17 +83,16 @@ Markdown support:
   Task lists        - [x] / - [ ] render as ✓ / ○
 
 Images:
-  Local images render inline where the terminal supports a graphics protocol:
-    kitty      kitty, Ghostty, WezTerm, Konsole — scrolls with the document
-    iterm2     iTerm2
-    sixel      foot and other sixel terminals
-  Anywhere else — including Termius, Terminal.app and Alacritty — images fall
-  back to a one-line callout. Press o to open the visible image in your system
-  viewer; remote images are never fetched while rendering.
+  Local images render inline in terminals speaking the kitty graphics
+  protocol — kitty, Ghostty, WezTerm and Konsole — where they scroll with
+  the document. Everywhere else images become a one-line callout; press o
+  to open the visible one in your system viewer. Remote images are never
+  fetched while rendering.
 
-  Only the kitty protocol integrates with scrolling. iTerm2 and sixel draw a
-  bitmap at the cursor, so termd hides those images until the whole picture
-  fits on screen.
+  iTerm2 and sixel are implemented but off by default: they draw at the
+  cursor rather than into text cells, which shifts the text below them and
+  tears the image while scrolling. Opt in with TERMD_IMAGES=iterm2 if you
+  want them regardless.
 
 Environment:
   TERMD_THEME        dark | light                    (default: detected)

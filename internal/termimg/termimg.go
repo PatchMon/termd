@@ -107,8 +107,6 @@ func Detect() Protocol {
 		return ProtoKitty
 	case "wezterm":
 		return ProtoKitty
-	case "iterm.app":
-		return ProtoITerm2
 	}
 	if os.Getenv("WEZTERM_PANE") != "" || os.Getenv("GHOSTTY_RESOURCES_DIR") != "" {
 		return ProtoKitty
@@ -116,9 +114,25 @@ func Detect() Protocol {
 	if os.Getenv("KONSOLE_VERSION") != "" {
 		return ProtoKitty
 	}
-	if strings.Contains(term, "sixel") || term == "foot" || strings.HasPrefix(term, "foot-") {
-		return ProtoSixel
-	}
+
+	// iTerm2 and sixel are deliberately not auto-selected, even though both
+	// are implemented and their encoders are correct.
+	//
+	// They draw a bitmap at the cursor rather than into text cells, which a
+	// scrolling viewport cannot accommodate. Two things go wrong and neither
+	// is fixable from the encoder:
+	//
+	//   - The terminal advances the cursor past the image, so every line the
+	//     renderer writes afterwards lands that many rows too low and the
+	//     document appears to shift while scrolling.
+	//   - The rows reserved beneath the image are padded to the pane width
+	//     when the panes are joined, and those spaces overwrite the cells the
+	//     image was drawn into, leaving it torn.
+	//
+	// Getting them right needs a renderer that paints images at absolute
+	// positions after each frame, rather than as part of the frame. Until
+	// that exists a clean text callout beats a corrupted screen, so these are
+	// reachable only by setting TERMD_IMAGES explicitly.
 	return ProtoNone
 }
 
