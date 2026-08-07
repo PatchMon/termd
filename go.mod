@@ -14,8 +14,8 @@ require (
 	github.com/muesli/termenv v0.16.0
 	github.com/yuin/goldmark-emoji v1.0.6
 	golang.org/x/image v0.44.0
-	golang.org/x/sys v0.39.0
-	golang.org/x/term v0.38.0
+	golang.org/x/sys v0.47.0
+	golang.org/x/term v0.45.0
 )
 
 require (
