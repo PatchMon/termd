@@ -144,8 +144,16 @@ release:
   footer: |
     ## Install
 
+    Linux, macOS, FreeBSD:
+
     ```sh
     curl -fsSL https://raw.githubusercontent.com/PatchMon/termd/main/install.sh | sh
+    ```
+
+    Windows (PowerShell):
+
+    ```powershell
+    irm https://raw.githubusercontent.com/PatchMon/termd/main/install.ps1 | iex
     ```
 
     Or with Go:

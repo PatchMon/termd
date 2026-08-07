@@ -72,10 +72,26 @@ sha256sum -c checksums.txt --ignore-missing
 
 ### Windows
 
-Download `termd-windows-amd64.zip` from the
-[releases page](https://github.com/PatchMon/termd/releases), extract it, and put
-`termd.exe` somewhere on your `PATH`. Windows Terminal is recommended; the
-legacy console host renders box drawing poorly.
+In PowerShell:
+
+```powershell
+irm https://raw.githubusercontent.com/PatchMon/termd/main/install.ps1 | iex
+```
+
+Installs to `%LOCALAPPDATA%\Programs\termd` and adds it to your user `PATH`, so
+no administrator rights are needed. Downloads are checked against the release
+`checksums.txt` before anything is extracted.
+
+To pin a version or change the location, set these before running:
+
+```powershell
+$env:TERMD_VERSION = "v1.2.0"
+$env:TERMD_INSTALL_DIR = "D:\tools\termd"
+irm https://raw.githubusercontent.com/PatchMon/termd/main/install.ps1 | iex
+```
+
+Windows Terminal is recommended; the legacy console host renders box drawing
+poorly.
 
 ### From source
 
@@ -169,23 +185,11 @@ reach the remote shell, so detection has nothing to work from.
 ## Development
 
 ```sh
-make build      # build with version metadata
-make test       # go test ./...
-make lint       # golangci-lint, falling back to go vet
-make crosscheck # compile every release target
-make snapshot   # full local release build via GoReleaser
+make build   # build with version metadata
+make test    # run the test suite
+make lint    # golangci-lint, falling back to go vet
+make help    # list all targets
 ```
-
-Releases are cut by pushing a tag:
-
-```sh
-git tag -a v1.2.0 -m "v1.2.0"
-git push origin v1.2.0
-```
-
-That triggers [`release.yml`](.github/workflows/release.yml), which runs
-GoReleaser to build every target, publish archives and Linux packages, and
-generate release notes.
 
 ## Supported platforms
 

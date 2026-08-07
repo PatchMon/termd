@@ -102,12 +102,16 @@ Environment:
                      Set this over SSH, where the outer terminal's identity
                      does not reach the remote shell.
 
-Install (Linux, macOS, FreeBSD):
-  curl -fsSL \
-    https://raw.githubusercontent.com/PatchMon/termd/main/install.sh | sh
+Install:
+  Linux, macOS, FreeBSD
+    curl -fsSL \
+      https://raw.githubusercontent.com/PatchMon/termd/main/install.sh | sh
 
-  Or: go install github.com/PatchMon/termd@latest
-  Windows: download a .zip from the releases page.
+  Windows (PowerShell)
+    irm https://raw.githubusercontent.com/PatchMon/termd/main/install.ps1 | iex
+
+  Any platform with Go
+    go install github.com/PatchMon/termd@latest
 
 `)
 }
