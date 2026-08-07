@@ -17,6 +17,8 @@ blocks are framed and syntax highlighted, and the file reloads as you save it.
 termd README.md
 ```
 
+![termd rendering a markdown document in a split-pane terminal viewer](assets/demo.gif)
+
 ## Install
 
 ### Install script (Linux, macOS, FreeBSD)
