@@ -1,13 +1,10 @@
+# golangci-lint v2 configuration.
+#
+# Verify after editing:  golangci-lint config verify
 version: "2"
 
 run:
   timeout: 5m
-  go: "1.26"
-
-formatters:
-  enable:
-    - gofmt
-    - goimports
 
 linters:
   enable:
@@ -21,28 +18,46 @@ linters:
     - unparam
     - gosec
 
-linters-settings:
-  errcheck:
-    check-type-assertions: true
-  govet:
-    enable-all: true
-    disable:
-      - fieldalignment
-  gosec:
-    excludes:
-      - G104
-  goimports:
-    local-prefixes: termd
-  misspell:
-    locale: US
+  settings:
+    errcheck:
+      check-type-assertions: true
+    govet:
+      enable-all: true
+      disable:
+        # Field ordering is a micro-optimisation that costs more in
+        # readability than it returns for a terminal application.
+        - fieldalignment
+    gosec:
+      excludes:
+        # Unhandled errors are errcheck's job; gosec duplicates it noisily.
+        - G104
+    misspell:
+      # No locale is set deliberately. "US" flags the British spellings used
+      # throughout this codebase; "UK" flags API identifiers such as
+      # lipgloss.Color. Unset, misspell catches genuine typos and leaves
+      # regional variants alone.
+      ignore-rules:
+        - termd
+
+  exclusions:
+    rules:
+      # Test code deliberately ignores errors, hard-codes fixtures and passes
+      # constant arguments, none of which are defects there.
+      - path: _test\.go
+        linters:
+          - errcheck
+          - unparam
+          - gosec
+
+formatters:
+  enable:
+    - gofmt
+    - goimports
+  settings:
+    goimports:
+      local-prefixes:
+        - github.com/PatchMon/termd
 
 issues:
-  exclude-rules:
-    - path: _test\.go
-      linters:
-        - errcheck
-        - unparam
-        - gosec
-
   max-issues-per-linter: 0
   max-same-issues: 0

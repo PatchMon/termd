@@ -351,13 +351,17 @@ func validateOpenTarget(target string) error {
 		return errors.New("no target")
 	}
 
-	if u, err := url.Parse(target); err == nil && u.Scheme != "" {
+	// A Windows path such as C:\pictures\x.png parses as a URL with the
+	// single-character scheme "c". No real scheme is one character, so treating
+	// only longer ones as URLs keeps drive letters out of this branch — without
+	// it, every local image on Windows is rejected as an unsupported scheme.
+	if u, err := url.Parse(target); err == nil && len(u.Scheme) > 1 {
 		switch strings.ToLower(u.Scheme) {
 		case "http", "https":
 			return nil
 		case "file":
 			// Fall through to the filesystem checks below.
-			target = u.Path
+			target = fileURLPath(u)
 		default:
 			return fmt.Errorf("unsupported scheme %q", u.Scheme)
 		}
@@ -374,6 +378,18 @@ func validateOpenTarget(target string) error {
 		return errors.New("not a regular file")
 	}
 	return nil
+}
+
+// fileURLPath converts a file:// URL to a filesystem path.
+//
+// On Windows the parsed path keeps a leading slash before the drive letter —
+// file:///C:/x.png yields /C:/x.png — which no filesystem call accepts.
+func fileURLPath(u *url.URL) string {
+	p := u.Path
+	if runtime.GOOS == "windows" {
+		p = filepath.FromSlash(strings.TrimPrefix(p, "/"))
+	}
+	return p
 }
 
 type copyFlashExpired struct{}

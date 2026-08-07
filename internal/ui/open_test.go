@@ -3,6 +3,7 @@ package ui
 import (
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -51,5 +52,22 @@ func TestValidateOpenTarget(t *testing.T) {
 				t.Errorf("validateOpenTarget(%q) error = %v, wantErr %v", tt.target, err, tt.wantErr)
 			}
 		})
+	}
+}
+
+// A Windows path parses as a URL with the single-character scheme "c". Treating
+// that as a scheme rejected every local image on Windows, so the check must
+// look past it — asserted on all platforms to keep the regression pinned.
+func TestValidateOpenTargetAllowsWindowsDriveLetters(t *testing.T) {
+	err := validateOpenTarget(`C:\pictures\shot.png`)
+
+	// The file does not exist on the test host, so an error is expected; what
+	// matters is that it failed the filesystem check rather than being written
+	// off as an unknown URL scheme.
+	if err == nil {
+		return
+	}
+	if strings.Contains(err.Error(), "unsupported scheme") {
+		t.Errorf("drive letter treated as a URL scheme: %v", err)
 	}
 }

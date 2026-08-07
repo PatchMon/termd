@@ -1,6 +1,7 @@
 package mdutil
 
 import (
+	"path/filepath"
 	"testing"
 )
 
@@ -45,19 +46,26 @@ func TestParseStandaloneImage(t *testing.T) {
 	}
 }
 
+// Resolve produces filesystem paths, so its results carry the host's separator
+// and its notion of "absolute". Expectations are built with filepath rather
+// than written as POSIX literals, which fail on Windows.
 func TestImageResolve(t *testing.T) {
+	docDir := t.TempDir()
+
 	local := Image{Dest: "./shots/demo.png"}
-	if got, want := local.Resolve("/docs"), "/docs/shots/demo.png"; got != want {
+	want := filepath.Join(docDir, "shots", "demo.png")
+	if got := local.Resolve(docDir); got != want {
 		t.Errorf("Resolve = %q, want %q", got, want)
 	}
 
-	abs := Image{Dest: "/tmp/x.png"}
-	if got := abs.Resolve("/docs"); got != "/tmp/x.png" {
+	absPath := filepath.Join(docDir, "x.png")
+	abs := Image{Dest: absPath}
+	if got := abs.Resolve(docDir); got != absPath {
 		t.Errorf("absolute path was rewritten to %q", got)
 	}
 
 	remote := Image{Dest: "https://example.com/x.png", Remote: true}
-	if got := remote.Resolve("/docs"); got != "https://example.com/x.png" {
+	if got := remote.Resolve(docDir); got != "https://example.com/x.png" {
 		t.Errorf("remote URL was rewritten to %q", got)
 	}
 }
