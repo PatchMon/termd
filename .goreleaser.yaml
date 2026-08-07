@@ -1,0 +1,181 @@
+# GoReleaser configuration for termd.
+#
+# Local checks:
+#   goreleaser check                     validate this file
+#   goreleaser build --snapshot --clean  build every target without releasing
+#   goreleaser release --snapshot --clean  full dry run, artefacts in dist/
+#
+# A real release is cut by pushing a tag; see .github/workflows/release.yml.
+version: 2
+
+project_name: termd
+
+before:
+  hooks:
+    - go mod tidy
+    - go mod download
+
+builds:
+  - id: termd
+    main: .
+    binary: termd
+    env:
+      # A static binary runs on any libc, which matters for Alpine and for
+      # scratch containers.
+      - CGO_ENABLED=0
+    flags:
+      - -trimpath
+    ldflags:
+      - -s -w
+      - -X github.com/PatchMon/termd/internal/version.Version={{ .Version }}
+      - -X github.com/PatchMon/termd/internal/version.Commit={{ .FullCommit }}
+      - -X github.com/PatchMon/termd/internal/version.Date={{ .Date }}
+    goos:
+      - linux
+      - darwin
+      - windows
+      - freebsd
+    goarch:
+      - amd64
+      - arm64
+      - "386"
+      - arm
+      - riscv64
+    goarm:
+      - "7"
+    ignore:
+      # Apple dropped 32-bit entirely, and never shipped these architectures.
+      - goos: darwin
+        goarch: "386"
+      - goos: darwin
+        goarch: arm
+      - goos: darwin
+        goarch: riscv64
+      # Windows on ARM32 and RISC-V is not a real target.
+      - goos: windows
+        goarch: arm
+      - goos: windows
+        goarch: riscv64
+      # FreeBSD/riscv64 has no meaningful desktop terminal userbase.
+      - goos: freebsd
+        goarch: riscv64
+
+archives:
+  - id: termd
+    ids:
+      - termd
+    # Matches what install.sh expects: termd-<os>-<arch>.tar.gz
+    name_template: >-
+      {{ .ProjectName }}-{{ .Os }}-{{ .Arch }}{{ if .Arm }}v{{ .Arm }}{{ end }}
+    formats:
+      - tar.gz
+    format_overrides:
+      - goos: windows
+        formats:
+          - zip
+    files:
+      - README.md
+      - LICENSE
+
+checksum:
+  # install.sh fetches this exact filename to verify downloads.
+  name_template: checksums.txt
+  algorithm: sha256
+
+snapshot:
+  version_template: "{{ incpatch .Version }}-next"
+
+changelog:
+  use: github
+  sort: asc
+  groups:
+    - title: Features
+      regexp: '^.*?feat(\([[:word:]]+\))??!?:.+$'
+      order: 0
+    - title: Fixes
+      regexp: '^.*?fix(\([[:word:]]+\))??!?:.+$'
+      order: 1
+    - title: Performance
+      regexp: '^.*?perf(\([[:word:]]+\))??!?:.+$'
+      order: 2
+    - title: Other
+      order: 99
+  filters:
+    exclude:
+      - "^docs:"
+      - "^test:"
+      - "^chore:"
+      - "^ci:"
+      - Merge pull request
+      - Merge branch
+
+# Linux packages. These need no external repository, so they are safe to build
+# on the first tag.
+nfpms:
+  - id: termd
+    ids:
+      - termd
+    package_name: termd
+    vendor: PatchMon
+    homepage: https://github.com/PatchMon/termd
+    maintainer: PatchMon <support@9.technology>
+    description: |-
+      A terminal markdown reader with a split-pane outline.
+      Renders tables, syntax-highlighted code, GFM alerts and images
+      with a navigable heading outline and live reload.
+    license: MIT
+    formats:
+      - deb
+      - rpm
+      - apk
+      - archlinux
+    bindir: /usr/bin
+    # xclip or xsel backs clipboard copy on X11; neither is required to read.
+    recommends:
+      - xclip
+
+release:
+  github:
+    owner: PatchMon
+    name: termd
+  draft: false
+  prerelease: auto
+  name_template: "termd {{ .Tag }}"
+  footer: |
+    ## Install
+
+    ```sh
+    curl -fsSL https://get.termd.sh | sh
+    ```
+
+    Or with Go:
+
+    ```sh
+    go install github.com/PatchMon/termd@{{ .Tag }}
+    ```
+
+    Verify a download against `checksums.txt`:
+
+    ```sh
+    sha256sum -c checksums.txt --ignore-missing
+    ```
+
+# Homebrew and Scoop are deliberately left out.
+#
+# Both publish to a second repository (a tap and a bucket) and need a personal
+# access token with write access to it. Enabling them before those repos exist
+# fails the release job after the binaries have already been built. To turn
+# them on: create PatchMon/homebrew-tap, add a HOMEBREW_TAP_TOKEN secret, then
+# uncomment the block below.
+#
+# brews:
+#   - repository:
+#       owner: PatchMon
+#       name: homebrew-tap
+#       token: "{{ .Env.HOMEBREW_TAP_TOKEN }}"
+#     directory: Formula
+#     homepage: https://github.com/PatchMon/termd
+#     description: Terminal markdown reader with a split-pane outline
+#     license: MIT
+#     test: |
+#       system "#{bin}/termd", "--version"

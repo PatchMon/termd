@@ -1,0 +1,12 @@
+# Build output
+/termd
+/termd.exe
+/dist/
+*.exe
+
+# Test and coverage artefacts
+*.out
+coverage.txt
+
+# Local tooling and editor state
+.DS_Store

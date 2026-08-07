@@ -1,0 +1,203 @@
+# termd
+
+A terminal markdown reader with a split-pane outline.
+
+[![CI](https://github.com/PatchMon/termd/actions/workflows/ci.yml/badge.svg)](https://github.com/PatchMon/termd/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/PatchMon/termd?sort=semver)](https://github.com/PatchMon/termd/releases)
+[![Go Reference](https://pkg.go.dev/badge/github.com/PatchMon/termd.svg)](https://pkg.go.dev/github.com/PatchMon/termd)
+[![Go Report Card](https://goreportcard.com/badge/github.com/PatchMon/termd)](https://goreportcard.com/report/github.com/PatchMon/termd)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+`termd` renders a markdown file the way a document viewer would, not the way a
+pager does. Headings become a navigable outline in the left pane; the document
+renders in the right. Tables get real box borders sized to their content, code
+blocks are framed and syntax highlighted, and the file reloads as you save it.
+
+```sh
+termd README.md
+```
+
+## Install
+
+### Install script (Linux, macOS, FreeBSD)
+
+```sh
+curl -fsSL https://get.termd.sh | sh
+```
+
+Installs to `/usr/local/bin`. Override with `TERMD_INSTALL_DIR`:
+
+```sh
+curl -fsSL https://get.termd.sh | TERMD_INSTALL_DIR="$HOME/.local/bin" sh
+```
+
+### Go
+
+```sh
+go install github.com/PatchMon/termd@latest
+```
+
+### Linux packages
+
+`.deb`, `.rpm`, `.apk` and Arch packages are attached to every
+[release](https://github.com/PatchMon/termd/releases).
+
+```sh
+# Debian / Ubuntu
+sudo dpkg -i termd_*_amd64.deb
+
+# Fedora / RHEL
+sudo rpm -i termd_*_amd64.rpm
+
+# Alpine
+sudo apk add --allow-untrusted termd_*_amd64.apk
+```
+
+### Manual download
+
+Grab the archive for your platform from the
+[releases page](https://github.com/PatchMon/termd/releases), then:
+
+```sh
+tar -xzf termd-linux-amd64.tar.gz
+sudo install -m755 termd /usr/local/bin/termd
+```
+
+Verify it first if you like — every release ships a `checksums.txt`:
+
+```sh
+sha256sum -c checksums.txt --ignore-missing
+```
+
+### Windows
+
+Download `termd-windows-amd64.zip` from the
+[releases page](https://github.com/PatchMon/termd/releases), extract it, and put
+`termd.exe` somewhere on your `PATH`. Windows Terminal is recommended; the
+legacy console host renders box drawing poorly.
+
+### From source
+
+Requires Go 1.26 or newer.
+
+```sh
+git clone https://github.com/PatchMon/termd.git
+cd termd
+make build      # produces ./termd with version metadata baked in
+make install    # or install into $GOBIN
+```
+
+## Usage
+
+```
+termd <file.md>     Open markdown in a split-pane viewer
+termd -v            Version and update check
+termd -h            Help
+```
+
+### Keys
+
+| Key | Action |
+| --- | --- |
+| `j` / `↓`, `k` / `↑` | Move between headings (outline pane) |
+| `Enter` | Jump to section and focus the document |
+| `g` / `G` | First / last section |
+| `Tab` / `Esc` | Switch panes |
+| `PgUp` / `PgDn` | Scroll the document |
+| `/` | Search; `Enter` to confirm |
+| `n` / `N` | Next / previous match |
+| `c` | Copy the visible code block |
+| `o` | Open the visible image in your system viewer |
+| `q` | Quit (clears the search first, if one is active) |
+
+The mouse wheel scrolls the document, and clicking the outline jumps to a
+section. `Shift`+drag selects text, bypassing the app's mouse capture.
+
+The file is watched for changes and reloads on save, keeping your scroll
+position.
+
+## What it renders
+
+| Feature | Notes |
+| --- | --- |
+| Tables | Box-drawn, sized to content, GFM column alignment |
+| Code blocks | Framed and labelled, syntax highlighted via Chroma |
+| Alerts | `> [!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]`, `[!CAUTION]` |
+| Task lists | `- [x]` / `- [ ]` render as ✓ / ○ |
+| Front matter | Leading YAML becomes a metadata header |
+| Links | Clickable via OSC 8 where the terminal supports it |
+| Images | Inline where the terminal can, otherwise a callout |
+| Emoji | `:rocket:` shortcodes expand |
+
+Blockquotes, nested lists, definition lists, strikethrough and horizontal rules
+all render too.
+
+## Images in the terminal
+
+Terminals cannot paint bitmaps as text, so `termd` uses a graphics protocol
+where one is available and falls back to a one-line callout everywhere else.
+
+| Protocol | Terminals | Scrolls correctly |
+| --- | --- | --- |
+| Kitty | kitty, Ghostty, WezTerm, Konsole | Yes |
+| iTerm2 | iTerm2 | Hidden while partly scrolled |
+| Sixel | foot, and other sixel terminals | Hidden while partly scrolled |
+| None | Termius, Terminal.app, Alacritty, VS Code | Falls back to a callout |
+
+Only the Kitty protocol integrates with scrolling: it draws into ordinary text
+cells, so an image clips and scrolls like text. iTerm2 and sixel draw a bitmap
+at the cursor, which cannot be clipped — `termd` hides those until the whole
+image fits on screen, rather than let it paint over the interface.
+
+Press `o` to open any image in your system viewer, in any terminal. Remote
+images are never fetched while rendering.
+
+## Configuration
+
+| Variable | Values | Default |
+| --- | --- | --- |
+| `TERMD_THEME` | `dark`, `light` | Detected from the terminal |
+| `TERMD_HYPERLINKS` | `1`, `0` | Detected from the terminal |
+| `TERMD_IMAGES` | `kitty`, `iterm2`, `sixel`, `off` | Detected from the terminal |
+| `TERMD_INSTALL_DIR` | path | `/usr/local/bin` (install script only) |
+| `TERMD_GITHUB_REPO` | `owner/repo` | `PatchMon/termd` (install script only) |
+
+Set `TERMD_IMAGES` explicitly over SSH: the outer terminal's identity does not
+reach the remote shell, so detection has nothing to work from.
+
+## Development
+
+```sh
+make build      # build with version metadata
+make test       # go test ./...
+make lint       # golangci-lint, falling back to go vet
+make crosscheck # compile every release target
+make snapshot   # full local release build via GoReleaser
+```
+
+Releases are cut by pushing a tag:
+
+```sh
+git tag -a v1.2.0 -m "v1.2.0"
+git push origin v1.2.0
+```
+
+That triggers [`release.yml`](.github/workflows/release.yml), which runs
+GoReleaser to build every target, publish archives and Linux packages, and
+generate release notes.
+
+## Supported platforms
+
+Binaries are published for:
+
+- **Linux** — amd64, arm64, armv7, 386, riscv64
+- **macOS** — amd64 (Intel), arm64 (Apple Silicon)
+- **Windows** — amd64, arm64, 386
+- **FreeBSD** — amd64, arm64, 386
+
+All are static, CGO-free binaries with no runtime dependencies. Clipboard copy
+(`c`) on X11 additionally wants `xclip` or `xsel` installed.
+
+## License
+
+[MIT](LICENSE)
