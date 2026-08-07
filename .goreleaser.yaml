@@ -145,7 +145,7 @@ release:
     ## Install
 
     ```sh
-    curl -fsSL https://get.termd.sh | sh
+    curl -fsSL https://raw.githubusercontent.com/PatchMon/termd/main/install.sh | sh
     ```
 
     Or with Go:

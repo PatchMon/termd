@@ -22,13 +22,14 @@ termd README.md
 ### Install script (Linux, macOS, FreeBSD)
 
 ```sh
-curl -fsSL https://get.termd.sh | sh
+curl -fsSL https://raw.githubusercontent.com/PatchMon/termd/main/install.sh | sh
 ```
 
 Installs to `/usr/local/bin`. Override with `TERMD_INSTALL_DIR`:
 
 ```sh
-curl -fsSL https://get.termd.sh | TERMD_INSTALL_DIR="$HOME/.local/bin" sh
+curl -fsSL https://raw.githubusercontent.com/PatchMon/termd/main/install.sh \
+  | TERMD_INSTALL_DIR="$HOME/.local/bin" sh
 ```
 
 ### Go

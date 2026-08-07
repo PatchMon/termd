@@ -78,7 +78,7 @@ func CheckForUpdate() (latest string, available bool, err error) {
 
 // UpdateCommand returns the suggested install command.
 func UpdateCommand() string {
-	return "curl -fsSL https://get.termd.sh | sh"
+	return "curl -fsSL https://raw.githubusercontent.com/PatchMon/termd/main/install.sh | sh"
 }
 
 func compareSemver(a, b string) int {

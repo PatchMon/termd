@@ -25,7 +25,7 @@ func main() {
 Shell example:
 
 ```bash
-curl -fsSL https://get.termd.sh | sh
+curl -fsSL https://raw.githubusercontent.com/PatchMon/termd/main/install.sh | sh
 termd README.md
 ```
 

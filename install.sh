@@ -1,6 +1,6 @@
 #!/bin/sh
-# termd installer (same flow as https://get.lintree.sh)
-# Usage: curl -fsSL https://get.termd.sh | sh
+# termd installer
+# Usage: curl -fsSL https://raw.githubusercontent.com/PatchMon/termd/main/install.sh | sh
 #
 # Environment:
 #   TERMD_INSTALL_DIR   — install path (default: /usr/local/bin)
