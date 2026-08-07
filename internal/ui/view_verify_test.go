@@ -3,7 +3,6 @@ package ui
 import (
 	"os"
 	"path/filepath"
-	"runtime"
 	"strings"
 	"testing"
 	"unicode"
@@ -52,22 +51,21 @@ func expectedSidebarPlainLabel(sec mdutil.Section, sideTextW int, selected bool)
 	return marker + " " + strings.Repeat(" ", indent) + label
 }
 
+// testDocPath locates the fixture exercising every markdown feature termd
+// renders. It lives under testdata/ so the go tool ignores it and it stays out
+// of the repository root.
 func testDocPath(t *testing.T) string {
 	t.Helper()
-	_, thisFile, _, ok := runtime.Caller(0)
-	if !ok {
-		t.Fatal("runtime.Caller failed")
-	}
-	return filepath.Clean(filepath.Join(filepath.Dir(thisFile), "..", "..", "test.md"))
+	return filepath.Join("testdata", "sample.md")
 }
 
-// TestViewVerify renders the real test.md end to end and checks the composed
+// TestViewVerify renders the whole fixture end to end and checks the composed
 // frame, rather than any single renderer, holds together.
 func TestViewVerify(t *testing.T) {
 	abs := testDocPath(t)
 	data, err := os.ReadFile(abs) //nolint:gosec // G304: test fixture path
 	if err != nil {
-		t.Fatalf("read test.md: %v", err)
+		t.Fatalf("read fixture: %v", err)
 	}
 
 	m := newTestModel(string(data), 120, 40)
@@ -112,12 +110,12 @@ func TestViewVerify(t *testing.T) {
 	}
 }
 
-// The document pane must render every feature test.md exercises.
+// The document pane must render every feature the fixture exercises.
 func TestViewVerifyRendersAllFeatures(t *testing.T) {
 	abs := testDocPath(t)
 	data, err := os.ReadFile(abs) //nolint:gosec // G304: test fixture path
 	if err != nil {
-		t.Fatalf("read test.md: %v", err)
+		t.Fatalf("read fixture: %v", err)
 	}
 
 	m := newTestModel(string(data), 140, 40)
